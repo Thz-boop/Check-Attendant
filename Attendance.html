@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Attendance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--muted:#6b7590;--line:#e1e6ef;--chip:#f1f4fa;--p:#12a36b;--a:#e5484d;--l:#e8960c;--v:#7c5cff;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#171f35;--ink:#eef1fa;--muted:#8d97b3;--line:#27304a;--chip:#1e2742;--p:#34d399;--a:#ff7b80;--l:#fbbf24;--v:#a28bff;--on:#0e1424}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#171f35;--ink:#eef1fa;--muted:#8d97b3;--line:#27304a;--chip:#1e2742;--p:#34d399;--a:#ff7b80;--l:#fbbf24;--v:#a28bff;--on:#0e1424}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:22px 16px 48px}
+header{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+#title{font:800 1.75rem/1.2 inherit;font-family:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid transparent;padding:4px 0;width:100%}
+#title:hover,#title:focus{border-bottom-color:var(--line);outline:none}
+#date{align-self:flex-start;font:600 .9rem inherit;font-family:inherit;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px -14px rgba(20,33,61,.25)}
+.sum h2{margin:0 0 12px;font-size:1rem;font-weight:700;color:var(--muted)}
+.sum h2 b{color:var(--ink);font-size:1.6rem;font-weight:800;margin-right:4px}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--chip);margin-bottom:16px}
+.bar i{display:block;height:100%;transition:width .3s}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--chip);border-radius:14px;padding:10px 8px;text-align:center}
+.tile b{display:block;font-size:1.35rem;font-weight:800}
+.tile span{font-size:.78rem;color:var(--muted);font-weight:600}
+.tile::before{content:"";display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 6px;background:var(--c)}
+.add{display:flex;gap:8px;margin:18px 0}
+.add input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:var(--chip);color:var(--muted);flex:none}
+.nm{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--muted);padding:6px 8px;border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--chip);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;padding:10px 2px;font-size:.85rem;color:var(--muted);border-radius:10px}
+.seg button[aria-pressed=true]{background:var(--c);color:var(--on);box-shadow:0 2px 8px -2px var(--c)}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.tools button{flex:1;white-space:nowrap;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<input id="title" type="text" placeholder="Class or meeting name" aria-label="Class or meeting name">
+<input id="date" type="date" aria-label="Date">
+</header>
+<section class="card sum" aria-live="polite">
+<h2><b id="done">0</b>of <span id="total">0</span> marked</h2>
+<div class="bar" id="bar"></div>
+<div class="tiles">
+<div class="tile" style="--c:var(--p)"><b id="tp">0</b><span>Present</span></div>
+<div class="tile" style="--c:var(--a)"><b id="ta">0</b><span>Absent</span></div>
+<div class="tile" style="--c:var(--l)"><b id="tl">0</b><span>Late</span></div>
+<div class="tile" style="--c:var(--v)"><b id="tv">0</b><span>Leave</span></div>
+</div>
+</section>
+<div class="add">
+<input id="name" type="text" placeholder="Add names, separated by commas" aria-label="Add names">
+<button class="go" id="addBtn">Add</button>
+</div>
+<ul id="list"></ul>
+<div class="tools">
+<button id="allP">Mark all present</button>
+<button id="reset">Clear marks</button>
+<button id="copy">Copy summary</button>
+<button id="newBtn">Create new</button>
+</div>
+</main>
+<script>
+var people=[],ids=0,nt;
+var $=function(i){return document.getElementById(i)};
+var OPTS=[['p','Present'],['a','Absent'],['l','Late'],['v','Leave']];
+$('date').valueAsDate=new Date();
+try{var s=JSON.parse(localStorage.getItem('att')||'null');if(s){people=s.people||[];ids=s.ids||0;if(s.title)$('title').value=s.title}}catch(e){}
+function save(){try{localStorage.setItem('att',JSON.stringify({people:people,ids:ids,title:$('title').value}))}catch(e){}}
+function cnt(k){return people.filter(function(p){return p.s===k}).length}
+function render(){
+ var ul=$('list');ul.innerHTML='';
+ if(!people.length){var e=document.createElement('div');e.className='empty';e.textContent='No names yet. Add the first one above.';ul.appendChild(e)}
+ people.forEach(function(p){
+  var li=document.createElement('li'),top=document.createElement('div');top.className='top';
+  var av=document.createElement('span');av.className='av';
+  av.textContent=p.name.split(/\s+/).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase();
+  if(p.s){av.style.background='var(--'+p.s+')';av.style.color='var(--on)'}
+  var nm=document.createElement('span');nm.className='nm';nm.textContent=p.name;
+  var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Remove '+p.name);
+  x.onclick=function(){people=people.filter(function(q){return q.id!==p.id});save();render()};
+  top.appendChild(av);top.appendChild(nm);top.appendChild(x);
+  var seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Status for '+p.name);
+  OPTS.forEach(function(o){
+   var b=document.createElement('button');b.textContent=o[1];b.style.setProperty('--c','var(--'+o[0]+')');
+   b.setAttribute('aria-pressed',p.s===o[0]);
+   b.onclick=function(){p.s=(p.s===o[0]?'':o[0]);save();render()};seg.appendChild(b)});
+  li.appendChild(top);li.appendChild(seg);ul.appendChild(li)});
+ var n=people.length,marked=people.filter(function(p){return p.s}).length;
+ $('done').textContent=marked;$('total').textContent=n;
+ ['p','a','l','v'].forEach(function(k){$('t'+k).textContent=cnt(k)});
+ $('bar').innerHTML=['p','l','v','a'].map(function(k){return '<i style="width:'+(n?cnt(k)/n*100:0)+'%;background:var(--'+k+')"></i>'}).join('');
+}
+function add(){
+ var v=$('name').value.trim();if(!v)return;
+ v.split(/[,\n]/).forEach(function(t){t=t.trim();if(t)people.push({id:++ids,name:t,s:''})});
+ $('name').value='';save();render();$('name').focus()}
+$('addBtn').onclick=add;
+$('name').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+$('title').addEventListener('input',save);
+$('allP').onclick=function(){people.forEach(function(p){p.s='p'});save();render()};
+$('reset').onclick=function(){people.forEach(function(p){p.s=''});save();render()};
+$('newBtn').onclick=function(){
+ var b=$('newBtn');
+ if(b.dataset.arm){clearTimeout(nt);delete b.dataset.arm;b.textContent='Create new';
+  people=[];ids=0;$('title').value='';$('date').valueAsDate=new Date();save();render();$('name').focus();return}
+ b.dataset.arm='1';b.textContent='Tap again to clear all';
+ nt=setTimeout(function(){delete b.dataset.arm;b.textContent='Create new'},3000)};
+$('copy').onclick=function(){
+ var L={p:'Present',a:'Absent',l:'Late',v:'Requesting leave'};
+ var t=($('title').value||'Attendance')+' – '+$('date').value+'\n'+
+ people.map(function(p,i){return (i+1)+'. '+p.name+': '+(L[p.s]||'Not marked')}).join('\n')+
+ '\nPresent '+cnt('p')+', Absent '+cnt('a')+', Late '+cnt('l')+', Leave '+cnt('v');
+ var b=$('copy');
+ try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy summary'},1500)},function(){})}catch(e){}};
+render();
+</script>
+</body>
+</html>
